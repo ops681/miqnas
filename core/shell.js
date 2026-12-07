@@ -13,6 +13,7 @@ const IC = {
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   org:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
   device:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M10 17h4"/><path d="M9 8l2 2 4-4"/>',
   pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
@@ -59,7 +60,19 @@ function navFor(u){
   if(can('executive.view')) add('exec','Executive','crown','Leadership');
   if(canAny(['commercial.metrics.manage','executive.view'])) add('pulse','Commercial Pulse','trend','Leadership');
   if(can('crm.view')) add('crm','Clients CRM','crm','Leadership');
-  if(canAny(['executive.view','commercial.metrics.manage'])) add('sales','Sales CRM','chart','Business Lines');
+  const SXF=srvFlag('sales');
+  if(SXF&&SXF.only==='orders'){ if(SXF.ord) add('slo','Quotes & Orders','money','Sales'); if(SXF.comm) add('slw','Commissions','money','Sales'); }
+  else if(SXF){ add('slh','Sales Home','chart','Sales');
+    if(SXF.work&&SXF.kind!=='scraper') { add('slq','My Queue','tasks','Sales'); add('slp','My Pipeline','trend','Sales'); }
+    add('slm','Sales Meetings','meet','Sales');
+    if(SXF.data||SXF.view) add('sld','Data Center','folder','Sales');
+    if(SXF.view) add('slc','Command Center','dash','Sales');
+    if(SXF.work||SXF.mgr||SXF.view||SXF.fin||SXF.ops) add('slo','Quotes & Orders','money','Sales');
+    if(SXF.work||SXF.mgr||SXF.view) add('slk','Catalog','book','Sales');
+    if(SXF.arena) add('sla','Sales Arena','trophy','Sales');
+    if(SXF.camp) add('slg','Campaigns','flag','Sales');
+    if(SXF.comm) add('slw','Commissions','money','Sales');
+    if(SXF.mgr||SXF.view) add('sls','Sales Settings','gear','Sales'); }
   if(canAny(['executive.view','system.admin'])) add('line2','Line 2','trend','Business Lines');
   if(canAny(['attendance.view_all','leave.approve_hr'])) add('people','People Dashboard','dash','People');
   if(srvFlag('hrView')){ add('leaves','Leaves & Permissions','cal','People'); add('agents','Agent Profiles','users','People'); }
@@ -83,7 +96,8 @@ const NAV_G=[
   // الشركاء: صفحة الشركاء + صفحة لكل شريك (Zid Stores، وأي شريك جديد يتضاف هنا)
   ['partners','Partners','link',['partners','zstores']],
   ['lead','Leadership','crown',['board','exec','pulse','crm']],
-  ['lines','Business Lines','trend',['sales','line2']],
+  ['sales','Sales','chart',['slh','sla','slq','slp','slm','slo','slk','slg','slw','sld','slc','sls']],
+  ['lines','Business Lines','trend',['line2']],
   ['hr','HR','users',['people','leaves','agents','teamact','today','monthly','screen','kpis','users','devices','locations']],
   ['sys','System','gear',['org','settings','health']]];
 function navOpen(){ try{ return JSON.parse(load('erp_navg')||'{}')||{}; }catch(e){ return {}; } }
@@ -175,7 +189,7 @@ function go(v,opts){
   window.scrollTo(0,0);
   if(gated() && FREE_VIEWS.indexOf(v)<0){ S.lockShown=true; viewLocked(v); return; }
   S.lockShown=false;
-  const map={teamact:viewTeamAct,dash:viewDash,clock:viewClock,mytasks:viewMyTasks,projects:viewProjects,briefs:()=>viewBriefs(opts),today:viewToday,monthly:viewMonthly,screen:viewScreen,users:viewUsers,settings:viewSettings,blockers:viewBlockers,org:viewOrg,devices:viewDevices,health:viewHealth,desk:viewDesk,locations:viewLocations,tasks:()=>viewTasks(opts),requests:()=>viewRequests(opts),meetings:()=>viewMeetings(opts),exec:viewExec,pulse:viewPulse,crm:viewCrm,clientrep:()=>viewClientRep(opts),partners:viewPartners,zstores:()=>viewZStores(opts),knowledge:()=>viewKnowledge(opts),finance:()=>viewFinance(opts),board:()=>viewBoard(opts),people:viewPeople,kpis:viewKpis,leaves:()=>viewLeaves(opts),agents:()=>viewAgents(opts),agent:()=>viewAgent(opts),sales:()=>viewSoon('sales'),line2:()=>viewSoon('line2')};
+  const map={teamact:viewTeamAct,dash:viewDash,clock:viewClock,mytasks:viewMyTasks,projects:viewProjects,briefs:()=>viewBriefs(opts),today:viewToday,monthly:viewMonthly,screen:viewScreen,users:viewUsers,settings:viewSettings,blockers:viewBlockers,org:viewOrg,devices:viewDevices,health:viewHealth,desk:viewDesk,locations:viewLocations,tasks:()=>viewTasks(opts),requests:()=>viewRequests(opts),meetings:()=>viewMeetings(opts),exec:viewExec,pulse:viewPulse,crm:viewCrm,clientrep:()=>viewClientRep(opts),partners:viewPartners,zstores:()=>viewZStores(opts),knowledge:()=>viewKnowledge(opts),finance:()=>viewFinance(opts),board:()=>viewBoard(opts),people:viewPeople,kpis:viewKpis,leaves:()=>viewLeaves(opts),agents:()=>viewAgents(opts),agent:()=>viewAgent(opts),sales:viewSxHome,slh:viewSxHome,slq:viewSxQueue,slp:viewSxPipe,slm:()=>viewSxMeet(opts),sld:viewSxData,slc:viewSxCmd,sls:viewSxSet,slo:()=>viewSxOrd(opts),slk:viewSxCat,slg:()=>viewSxCamp(opts),slw:()=>viewSxComm(opts),sla:viewSxArena,line2:()=>viewSoon('line2')};
   (map[v]||viewDash)();
 }
 function viewLocked(v){
@@ -299,7 +313,10 @@ function goAlert(i){
 }
 function goTo(g){
   if(!g) return;
-  if((g.view==='tasks'||g.view==='meetings') && g.id){ go(g.view,{id:g.id}); return; }
+  if((g.view==='tasks'||g.view==='meetings'||g.view==='slm') && g.id){ go(g.view,{id:g.id}); return; }
+  if(g.view==='slo'){ go('slo',{id:g.id,tab:g.tab}); return; }
+  if(g.view==='slg'){ go('slg',{id:g.id}); return; }
+  if(g.view==='slw'){ go('slw',{month:g.month}); return; }
   if(g.view==='requests'){ go('requests',{tab:g.tab}); return; }
   if(g.view==='clientrep'){ go('clientrep',{month:g.month}); return; }
   if(g.view==='knowledge'){ go('knowledge',{tab:g.tab,id:g.id}); return; }
@@ -314,8 +331,9 @@ async function refreshDash(fresh){
 }
 function startBellPolling(){
   clearTimeout(S.bellT);
-  // كل دقيقتين تقريبًا (± 20 ثانية) عشان الأجهزة ماتطلبش كلها مع بعض
-  const next=()=>{ S.bellT=setTimeout(()=>{ if(document.visibilityState==='visible' && S.token) refreshDash(); next(); }, 100000+Math.floor(Math.random()*40000)); };
+  // كل دقيقتين تقريبًا (± 20 ثانية) عشان الأجهزة ماتطلبش كلها مع بعض.
+  // بس لو الداشبورد مفتوح: عدد الإشعارات بييجي من notifPeek كل دقيقة، وباقي الصفحات بتتحدث من الـ prefetch
+  const next=()=>{ S.bellT=setTimeout(()=>{ if(document.visibilityState==='visible' && S.token && S.view==='dash') refreshDash(); next(); }, 100000+Math.floor(Math.random()*40000)); };
   next();
 }
 
